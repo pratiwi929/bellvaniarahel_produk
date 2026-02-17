@@ -1,1127 +1,502 @@
-<!doctype html>
-<html lang="id" class="h-full">
- <head>
-  <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>Affiliate Link Hub</title>
-  <script src="/_sdk/element_sdk.js"></script>
-  <script src="/_sdk/data_sdk.js"></script>
-  <script src="https://cdn.tailwindcss.com/3.4.17"></script>
-  <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@300;400;500;600;700;800&amp;display=swap" rel="stylesheet">
-  <style>
-  html, body { height: 100%; margin: 0; padding: 0; }
-  * { font-family: 'Plus Jakarta Sans', sans-serif; box-sizing: border-box; }
-  body { overflow: auto; }
-
-  .app-root { min-height: 100%; width: 100%; position: relative; }
-
-  /* Custom scrollbar */
-  ::-webkit-scrollbar { width: 6px; }
-  ::-webkit-scrollbar-track { background: transparent; }
-  ::-webkit-scrollbar-thumb { background: rgba(255,255,255,0.2); border-radius: 3px; }
-
-  /* Animations */
-  @keyframes fadeUp { from { opacity: 0; transform: translateY(20px); } to { opacity: 1; transform: translateY(0); } }
-  @keyframes scaleIn { from { opacity: 0; transform: scale(0.9); } to { opacity: 1; transform: scale(1); } }
-  @keyframes slideDown { from { opacity: 0; transform: translateY(-10px); } to { opacity: 1; transform: translateY(0); } }
-  @keyframes shimmer { 0% { background-position: -200% 0; } 100% { background-position: 200% 0; } }
-  @keyframes pulse-ring { 0% { transform: scale(0.9); opacity: 0.7; } 50% { transform: scale(1.05); opacity: 0.3; } 100% { transform: scale(0.9); opacity: 0.7; } }
-
-  .anim-fade-up { animation: fadeUp 0.5s ease forwards; }
-  .anim-scale-in { animation: scaleIn 0.3s ease forwards; }
-  .anim-slide-down { animation: slideDown 0.3s ease forwards; }
-
-  .stagger-1 { animation-delay: 0.05s; opacity: 0; }
-  .stagger-2 { animation-delay: 0.1s; opacity: 0; }
-  .stagger-3 { animation-delay: 0.15s; opacity: 0; }
-  .stagger-4 { animation-delay: 0.2s; opacity: 0; }
-
-  /* Glass effect */
-  .glass { background: rgba(255,255,255,0.08); backdrop-filter: blur(20px); -webkit-backdrop-filter: blur(20px); border: 1px solid rgba(255,255,255,0.12); }
-  .glass-strong { background: rgba(255,255,255,0.12); backdrop-filter: blur(30px); -webkit-backdrop-filter: blur(30px); border: 1px solid rgba(255,255,255,0.18); }
-
-  /* Product card */
-  .product-card { transition: all 0.3s cubic-bezier(0.4,0,0.2,1); }
-  .product-card:hover { transform: translateY(-4px); box-shadow: 0 20px 40px rgba(0,0,0,0.3); }
-
-  /* Category pill */
-  .cat-pill { transition: all 0.25s ease; }
-  .cat-pill.active { transform: scale(1.05); }
-
-  /* Search glow */
-  .search-glow:focus-within { box-shadow: 0 0 0 3px rgba(255,255,255,0.15), 0 0 20px rgba(255,255,255,0.05); }
-
-  /* Modal overlay */
-  .modal-overlay { position: fixed; inset: 0; background: rgba(0,0,0,0.6); backdrop-filter: blur(8px); z-index: 100; display: flex; align-items: center; justify-content: center; padding: 16px; }
-  .modal-content { width: 100%; max-width: 500px; max-height: 90%; overflow-y: auto; border-radius: 20px; padding: 24px; }
-
-  /* Social icon */
-  .social-btn { transition: all 0.25s ease; }
-  .social-btn:hover { transform: scale(1.15); }
-
-  /* Toggle */
-  .toggle-track { width: 48px; height: 26px; border-radius: 13px; background: rgba(255,255,255,0.15); position: relative; cursor: pointer; transition: background 0.3s; }
-  .toggle-track.on { background: #10b981; }
-  .toggle-thumb { width: 22px; height: 22px; border-radius: 50%; background: white; position: absolute; top: 2px; left: 2px; transition: transform 0.3s; box-shadow: 0 2px 6px rgba(0,0,0,0.2); }
-  .toggle-track.on .toggle-thumb { transform: translateX(22px); }
-
-  /* Admin badge */
-  .admin-badge { background: linear-gradient(135deg, #f59e0b, #ef4444); font-size: 10px; padding: 2px 8px; border-radius: 20px; color: white; font-weight: 700; letter-spacing: 0.5px; text-transform: uppercase; }
-
-  /* Background image */
-  .bg-image-layer { position: fixed; inset: 0; z-index: 0; background-size: cover; background-position: center; background-repeat: no-repeat; }
-  .bg-overlay { position: fixed; inset: 0; z-index: 1; }
-  .content-layer { position: relative; z-index: 2; }
-
-  /* Tab bar */
-  .tab-item { transition: all 0.25s ease; position: relative; }
-  .tab-item.active::after { content: ''; position: absolute; bottom: -4px; left: 50%; transform: translateX(-50%); width: 20px; height: 3px; border-radius: 2px; background: currentColor; }
-
-  /* Floating action button */
-  .fab { width: 56px; height: 56px; border-radius: 50%; display: flex; align-items: center; justify-content: center; box-shadow: 0 8px 24px rgba(0,0,0,0.3); transition: all 0.3s ease; position: fixed; bottom: 80px; right: 20px; z-index: 50; }
-  .fab:hover { transform: scale(1.1); box-shadow: 0 12px 32px rgba(0,0,0,0.4); }
-
-  /* Input style */
-  .input-field { background: rgba(255,255,255,0.08); border: 1px solid rgba(255,255,255,0.15); border-radius: 12px; padding: 12px 16px; color: inherit; width: 100%; outline: none; transition: all 0.25s; }
-  .input-field:focus { border-color: rgba(255,255,255,0.35); background: rgba(255,255,255,0.12); }
-  .input-field::placeholder { color: rgba(255,255,255,0.35); }
-
-  /* Color picker wrapper */
-  .color-pick { width: 40px; height: 40px; border-radius: 50%; border: 3px solid rgba(255,255,255,0.2); overflow: hidden; cursor: pointer; }
-  .color-pick input[type=color] { width: 60px; height: 60px; border: none; padding: 0; margin: -10px; cursor: pointer; }
-
-  /* Toast */
-  .toast { position: fixed; top: 20px; left: 50%; transform: translateX(-50%); z-index: 200; padding: 12px 24px; border-radius: 12px; font-weight: 600; font-size: 14px; animation: slideDown 0.3s ease; }
-
-  /* Delete confirm inline */
-  .confirm-delete { animation: scaleIn 0.2s ease; }
-
-  .no-products-msg { padding: 60px 20px; text-align: center; opacity: 0.5; }
-</style>
-  <style>body { box-sizing: border-box; }</style>
- </head>
- <body class="h-full">
-  <div class="app-root" id="appRoot"><!-- Background Image Layer -->
-   <div class="bg-image-layer" id="bgImageLayer"></div><!-- Background Overlay -->
-   <div class="bg-overlay" id="bgOverlay" style="background: rgba(15,15,30,0.85);"></div><!-- Content Layer -->
-   <div class="content-layer" id="contentLayer" style="min-height: 100%; padding-bottom: 80px;"><!-- Profile Section -->
-    <header id="profileSection" class="pt-8 pb-4 px-4 text-center anim-fade-up">
-     <div class="relative inline-block mb-4">
-      <div id="profilePic" class="w-24 h-24 rounded-full mx-auto border-4 overflow-hidden flex items-center justify-center text-4xl" style="border-color: rgba(255,255,255,0.2); background: rgba(255,255,255,0.1);">
-       👤
-      </div>
-      <div id="adminBadgeEl" class="admin-badge absolute -bottom-1 left-1/2 -translate-x-1/2 hidden">
-       Admin
-      </div>
-     </div>
-     <h1 id="appTitleEl" class="text-2xl font-bold mb-1" style="color: #ffffff;">My Affiliate Hub</h1>
-     <p id="bioEl" class="text-sm opacity-70 max-w-xs mx-auto" style="color: #ffffff;">Temukan produk terbaik pilihan saya ✨</p><!-- Social Links -->
-     <div id="socialLinksContainer" class="flex items-center justify-center gap-3 mt-4 flex-wrap"></div>
-    </header><!-- Search Bar -->
-    <div class="px-4 mb-4 anim-fade-up stagger-1">
-     <div class="search-glow glass rounded-2xl flex items-center px-4 py-3 gap-3 max-w-lg mx-auto">
-      <svg class="w-5 h-5 opacity-50 flex-shrink-0" fill="none" stroke="currentColor" viewbox="0 0 24 24" style="color:#fff">
-       <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z" />
-      </svg><input id="searchInput" type="text" placeholder="Cari produk..." class="bg-transparent outline-none flex-1 text-sm" style="color: #ffffff;" aria-label="Cari produk">
-     </div>
-    </div><!-- Category Pills -->
-    <nav id="categoryNav" class="px-4 mb-6 anim-fade-up stagger-2" aria-label="Kategori produk">
-     <div id="categoryPills" class="flex gap-2 overflow-x-auto pb-2 max-w-lg mx-auto" style="-webkit-overflow-scrolling: touch; scrollbar-width: none;"></div>
-    </nav><!-- Products Grid -->
-    <main id="productsContainer" class="px-4 max-w-lg mx-auto" role="main">
-     <div id="productsGrid" class="grid grid-cols-1 gap-3"></div>
-     <div id="noProductsMsg" class="no-products-msg hidden">
-      <div class="text-4xl mb-3">
-       📦
-      </div>
-      <p class="font-semibold opacity-80" style="color:#fff;">Belum ada produk</p>
-      <p class="text-sm opacity-50 mt-1" style="color:#fff;">Tambahkan produk pertamamu!</p>
-     </div>
-    </main>
-   </div><!-- FAB (Admin only) --> <button id="fabBtn" class="fab hidden" aria-label="Tambah produk" style="background: linear-gradient(135deg, #667eea, #764ba2); color: white;">
-    <svg class="w-7 h-7" fill="none" stroke="currentColor" viewbox="0 0 24 24">
-     <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5" d="M12 4v16m8-8H4" />
-    </svg></button> <!-- Bottom Tab Bar (Admin only) -->
-   <nav id="bottomBar" class="fixed bottom-0 left-0 right-0 z-50 hidden" aria-label="Menu navigasi">
-    <div class="glass-strong flex items-center justify-around py-3 px-4" style="border-top: 1px solid rgba(255,255,255,0.1);"><button class="tab-item active flex flex-col items-center gap-1 text-xs font-medium opacity-90" data-tab="home" style="color:#fff;" aria-label="Beranda">
-      <svg class="w-5 h-5" fill="none" stroke="currentColor" viewbox="0 0 24 24">
-       <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M3 12l2-2m0 0l7-7 7 7M5 10v10a1 1 0 001 1h3m10-11l2 2m-2-2v10a1 1 0 01-1 1h-3m-4 0a1 1 0 01-1-1v-4a1 1 0 011-1h2a1 1 0 011 1v4a1 1 0 01-1 1h-2z" />
-      </svg><span>Beranda</span> </button> <button class="tab-item flex flex-col items-center gap-1 text-xs font-medium opacity-50" data-tab="categories" style="color:#fff;" aria-label="Kategori">
-      <svg class="w-5 h-5" fill="none" stroke="currentColor" viewbox="0 0 24 24">
-       <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M7 7h.01M7 3h5c.512 0 1.024.195 1.414.586l7 7a2 2 0 010 2.828l-7 7a2 2 0 01-2.828 0l-7-7A1.994 1.994 0 013 12V7a4 4 0 014-4z" />
-      </svg><span>Kategori</span> </button> <button class="tab-item flex flex-col items-center gap-1 text-xs font-medium opacity-50" data-tab="settings" style="color:#fff;" aria-label="Pengaturan">
-      <svg class="w-5 h-5" fill="none" stroke="currentColor" viewbox="0 0 24 24">
-       <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M10.325 4.317c.426-1.756 2.924-1.756 3.35 0a1.724 1.724 0 002.573 1.066c1.543-.94 3.31.826 2.37 2.37a1.724 1.724 0 001.066 2.573c1.756.426 1.756 2.924 0 3.35a1.724 1.724 0 00-1.066 2.573c.94 1.543-.826 3.31-2.37 2.37a1.724 1.724 0 00-2.573 1.066c-.426 1.756-2.924 1.756-3.35 0a1.724 1.724 0 00-2.573-1.066c-1.543.94-3.31-.826-2.37-2.37a1.724 1.724 0 00-1.066-2.573c-1.756-.426-1.756-2.924 0-3.35a1.724 1.724 0 001.066-2.573c-.94-1.543.826-3.31 2.37-2.37.996.608 2.296.07 2.572-1.065z" /><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 12a3 3 0 11-6 0 3 3 0 016 0z" />
-      </svg><span>Pengaturan</span> </button>
-    </div>
-   </nav>
-  </div><!-- Modals container -->
-  <div id="modalsContainer"></div><!-- Toast container -->
-  <div id="toastContainer"></div>
-  <script>
-(function() {
-  // ======= STATE =======
-  let isAdmin = false;
-  let allData = [];
-  let products = [];
-  let settings = {};
-  let socialLinks = [];
-  let categories = [];
-  let activeCategory = 'Semua';
-  let searchQuery = '';
-
-  const DEFAULT_SETTINGS = {
-    app_title: 'My Affiliate Hub',
-    bio_text: 'Temukan produk terbaik pilihan saya ✨',
-    text_color: '#ffffff',
-    bg_color: '#0f0f1e',
-    accent_color: '#667eea',
-    profile_pic: '',
-    bg_image: ''
-  };
-
-  const SOCIAL_ICONS = {
-    instagram: { icon: `<svg class="w-5 h-5" fill="currentColor" viewBox="0 0 24 24"><path d="M12 2.163c3.204 0 3.584.012 4.85.07 3.252.148 4.771 1.691 4.919 4.919.058 1.265.069 1.645.069 4.849 0 3.205-.012 3.584-.069 4.849-.149 3.225-1.664 4.771-4.919 4.919-1.266.058-1.644.07-4.85.07-3.204 0-3.584-.012-4.849-.07-3.26-.149-4.771-1.699-4.919-4.92-.058-1.265-.07-1.644-.07-4.849 0-3.204.013-3.583.07-4.849.149-3.227 1.664-4.771 4.919-4.919 1.266-.057 1.645-.069 4.849-.069zM12 0C8.741 0 8.333.014 7.053.072 2.695.272.273 2.69.073 7.052.014 8.333 0 8.741 0 12c0 3.259.014 3.668.072 4.948.2 4.358 2.618 6.78 6.98 6.98C8.333 23.986 8.741 24 12 24c3.259 0 3.668-.014 4.948-.072 4.354-.2 6.782-2.618 6.979-6.98.059-1.28.073-1.689.073-4.948 0-3.259-.014-3.667-.072-4.947-.196-4.354-2.617-6.78-6.979-6.98C15.668.014 15.259 0 12 0zm0 5.838a6.162 6.162 0 100 12.324 6.162 6.162 0 000-12.324zM12 16a4 4 0 110-8 4 4 0 010 8zm6.406-11.845a1.44 1.44 0 100 2.881 1.44 1.44 0 000-2.881z"/></svg>`, label: 'Instagram', color: '#E4405F' },
-    facebook: { icon: `<svg class="w-5 h-5" fill="currentColor" viewBox="0 0 24 24"><path d="M24 12.073c0-6.627-5.373-12-12-12s-12 5.373-12 12c0 5.99 4.388 10.954 10.125 11.854v-8.385H7.078v-3.47h3.047V9.43c0-3.007 1.792-4.669 4.533-4.669 1.312 0 2.686.235 2.686.235v2.953H15.83c-1.491 0-1.956.925-1.956 1.874v2.25h3.328l-.532 3.47h-2.796v8.385C19.612 23.027 24 18.062 24 12.073z"/></svg>`, label: 'Facebook', color: '#1877F2' },
-    whatsapp: { icon: `<svg class="w-5 h-5" fill="currentColor" viewBox="0 0 24 24"><path d="M17.472 14.382c-.297-.149-1.758-.867-2.03-.967-.273-.099-.471-.148-.67.15-.197.297-.767.966-.94 1.164-.173.199-.347.223-.644.075-.297-.15-1.255-.463-2.39-1.475-.883-.788-1.48-1.761-1.653-2.059-.173-.297-.018-.458.13-.606.134-.133.298-.347.446-.52.149-.174.198-.298.298-.497.099-.198.05-.371-.025-.52-.075-.149-.669-1.612-.916-2.207-.242-.579-.487-.5-.669-.51-.173-.008-.371-.01-.57-.01-.198 0-.52.074-.792.372-.272.297-1.04 1.016-1.04 2.479 0 1.462 1.065 2.875 1.213 3.074.149.198 2.096 3.2 5.077 4.487.709.306 1.262.489 1.694.625.712.227 1.36.195 1.871.118.571-.085 1.758-.719 2.006-1.413.248-.694.248-1.289.173-1.413-.074-.124-.272-.198-.57-.347m-5.421 7.403h-.004a9.87 9.87 0 01-5.031-1.378l-.361-.214-3.741.982.998-3.648-.235-.374a9.86 9.86 0 01-1.51-5.26c.001-5.45 4.436-9.884 9.888-9.884 2.64 0 5.122 1.03 6.988 2.898a9.825 9.825 0 012.893 6.994c-.003 5.45-4.437 9.884-9.885 9.884m8.413-18.297A11.815 11.815 0 0012.05 0C5.495 0 .16 5.335.157 11.892c0 2.096.547 4.142 1.588 5.945L.057 24l6.305-1.654a11.882 11.882 0 005.683 1.448h.005c6.554 0 11.89-5.335 11.893-11.893a11.821 11.821 0 00-3.48-8.413z"/></svg>`, label: 'WhatsApp', color: '#25D366' },
-    tiktok: { icon: `<svg class="w-5 h-5" fill="currentColor" viewBox="0 0 24 24"><path d="M12.525.02c1.31-.02 2.61-.01 3.91-.02.08 1.53.63 3.09 1.75 4.17 1.12 1.11 2.7 1.62 4.24 1.79v4.03c-1.44-.05-2.89-.35-4.2-.97-.57-.26-1.1-.59-1.62-.93-.01 2.92.01 5.84-.02 8.75-.08 1.4-.54 2.79-1.35 3.94-1.31 1.92-3.58 3.17-5.91 3.21-1.43.08-2.86-.31-4.08-1.03-2.02-1.19-3.44-3.37-3.65-5.71-.02-.5-.03-1-.01-1.49.18-1.9 1.12-3.72 2.58-4.96 1.66-1.44 3.98-2.13 6.15-1.72.02 1.48-.04 2.96-.04 4.44-.99-.32-2.15-.23-3.02.37-.63.41-1.11 1.04-1.36 1.75-.21.51-.15 1.07-.14 1.61.24 1.64 1.82 3.02 3.5 2.87 1.12-.01 2.19-.66 2.77-1.61.19-.33.4-.67.41-1.06.1-1.79.06-3.57.07-5.36.01-4.03-.01-8.05.02-12.07z"/></svg>`, label: 'TikTok', color: '#000000' },
-    youtube: { icon: `<svg class="w-5 h-5" fill="currentColor" viewBox="0 0 24 24"><path d="M23.498 6.186a3.016 3.016 0 00-2.122-2.136C19.505 3.545 12 3.545 12 3.545s-7.505 0-9.377.505A3.017 3.017 0 00.502 6.186C0 8.07 0 12 0 12s0 3.93.502 5.814a3.016 3.016 0 002.122 2.136c1.871.505 9.376.505 9.376.505s7.505 0 9.377-.505a3.015 3.015 0 002.122-2.136C24 15.93 24 12 24 12s0-3.93-.502-5.814zM9.545 15.568V8.432L15.818 12l-6.273 3.568z"/></svg>`, label: 'YouTube', color: '#FF0000' },
-    twitter: { icon: `<svg class="w-5 h-5" fill="currentColor" viewBox="0 0 24 24"><path d="M18.244 2.25h3.308l-7.227 8.26 8.502 11.24H16.17l-5.214-6.817L4.99 21.75H1.68l7.73-8.835L1.254 2.25H8.08l4.713 6.231zm-1.161 17.52h1.833L7.084 4.126H5.117z"/></svg>`, label: 'X / Twitter', color: '#1DA1F2' },
-    telegram: { icon: `<svg class="w-5 h-5" fill="currentColor" viewBox="0 0 24 24"><path d="M11.944 0A12 12 0 000 12a12 12 0 0012 12 12 12 0 0012-12A12 12 0 0012 0a12 12 0 00-.056 0zm4.962 7.224c.1-.002.321.023.465.14a.506.506 0 01.171.325c.016.093.036.306.02.472-.18 1.898-.962 6.502-1.36 8.627-.168.9-.499 1.201-.82 1.23-.696.065-1.225-.46-1.9-.902-1.056-.693-1.653-1.124-2.678-1.8-1.185-.78-.417-1.21.258-1.91.177-.184 3.247-2.977 3.307-3.23.007-.032.014-.15-.056-.212s-.174-.041-.249-.024c-.106.024-1.793 1.14-5.061 3.345-.479.33-.913.49-1.302.48-.428-.008-1.252-.241-1.865-.44-.752-.245-1.349-.374-1.297-.789.027-.216.325-.437.893-.663 3.498-1.524 5.83-2.529 6.998-3.014 3.332-1.386 4.025-1.627 4.476-1.635z"/></svg>`, label: 'Telegram', color: '#0088cc' },
-    shopee: { icon: `<svg class="w-5 h-5" fill="currentColor" viewBox="0 0 24 24"><path d="M12 0C5.373 0 0 5.373 0 12s5.373 12 12 12 12-5.373 12-12S18.627 0 12 0zm.6 4.5c1.98 0 3.6 1.47 3.6 3.27 0 .18-.15.33-.33.33h-.84c-.18 0-.33-.15-.33-.33 0-1.14-1.05-2.07-2.1-2.07s-2.1.93-2.1 2.07c0 .18-.15.33-.33.33h-.84c-.18 0-.33-.15-.33-.33 0-1.8 1.62-3.27 3.6-3.27zM17.4 18h-10.8c-.72 0-1.32-.54-1.38-1.26l-.72-7.74h15l-.72 7.74c-.06.72-.66 1.26-1.38 1.26z"/></svg>`, label: 'Shopee', color: '#EE4D2D' },
-    link: { icon: `<svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M13.828 10.172a4 4 0 00-5.656 0l-4 4a4 4 0 105.656 5.656l1.102-1.101m-.758-4.899a4 4 0 005.656 0l4-4a4 4 0 00-5.656-5.656l-1.1 1.1"/></svg>`, label: 'Lainnya', color: '#6366f1' }
-  };
-
-  // ======= UTILITY =======
-  function genId() { return Date.now().toString(36) + Math.random().toString(36).substr(2, 5); }
-
-  function showToast(msg, type = 'success') {
-    const container = document.getElementById('toastContainer');
-    const toast = document.createElement('div');
-    toast.className = 'toast';
-    toast.style.background = type === 'success' ? 'rgba(16,185,129,0.95)' : type === 'error' ? 'rgba(239,68,68,0.95)' : 'rgba(99,102,241,0.95)';
-    toast.style.color = '#fff';
-    toast.textContent = msg;
-    container.appendChild(toast);
-    setTimeout(() => { toast.style.opacity = '0'; toast.style.transition = 'opacity 0.3s'; setTimeout(() => toast.remove(), 300); }, 2500);
-  }
-
-  function getSetting(key) { return settings[key] || DEFAULT_SETTINGS[key] || ''; }
-
-  function getSettingRecord(key) { return allData.find(d => d.type === 'setting' && d.setting_key === key); }
-
-  async function saveSetting(key, value) {
-    const existing = getSettingRecord(key);
-    if (existing) {
-      existing.setting_value = value;
-      const r = await window.dataSdk.update(existing);
-      if (!r.isOk) showToast('Gagal menyimpan', 'error');
-    } else {
-      const r = await window.dataSdk.create({ type: 'setting', setting_key: key, setting_value: value, name: '', url: '', category: '', image_url: '', price: '', order_index: 0, created_at: new Date().toISOString() });
-      if (!r.isOk) showToast('Gagal menyimpan', 'error');
-    }
-  }
-
-  // ======= DATA HANDLER =======
-  const dataHandler = {
-    onDataChanged(data) {
-      allData = data;
-      products = data.filter(d => d.type === 'product');
-      socialLinks = data.filter(d => d.type === 'social');
-
-      // Extract settings
-      settings = {};
-      data.filter(d => d.type === 'setting').forEach(s => {
-        settings[s.setting_key] = s.setting_value;
-      });
-
-      // Extract categories
-      const cats = new Set();
-      products.forEach(p => { if (p.category) cats.add(p.category); });
-      categories = Array.from(cats).sort();
-
-      applyTheme();
-      renderProfile();
-      renderSocialLinks();
-      renderCategories();
-      renderProducts();
-    }
-  };
-
-  // ======= THEME =======
-  function applyTheme() {
-    const textColor = getSetting('text_color') || '#ffffff';
-    const bgColor = getSetting('bg_color') || '#0f0f1e';
-    const bgImage = getSetting('bg_image');
-    const accentColor = getSetting('accent_color') || '#667eea';
-
-    document.body.style.color = textColor;
-
-    const bgLayer = document.getElementById('bgImageLayer');
-    const overlay = document.getElementById('bgOverlay');
-
-    if (bgImage) {
-      bgLayer.style.backgroundImage = `url(${bgImage})`;
-      overlay.style.background = `rgba(0,0,0,0.7)`;
-    } else {
-      bgLayer.style.backgroundImage = 'none';
-      overlay.style.background = bgColor;
-    }
-
-    // Update search input color
-    const searchInput = document.getElementById('searchInput');
-    if (searchInput) searchInput.style.color = textColor;
-
-    // Update FAB color
-    const fab = document.getElementById('fabBtn');
-    if (fab) fab.style.background = `linear-gradient(135deg, ${accentColor}, ${adjustColor(accentColor, -30)})`;
-  }
-
-  function adjustColor(hex, amount) {
-    hex = hex.replace('#', '');
-    let r = Math.max(0, Math.min(255, parseInt(hex.substr(0, 2), 16) + amount));
-    let g = Math.max(0, Math.min(255, parseInt(hex.substr(2, 2), 16) + amount));
-    let b = Math.max(0, Math.min(255, parseInt(hex.substr(4, 2), 16) + amount));
-    return `#${r.toString(16).padStart(2, '0')}${g.toString(16).padStart(2, '0')}${b.toString(16).padStart(2, '0')}`;
-  }
-
-  // ======= RENDER PROFILE =======
-  function renderProfile() {
-    const titleEl = document.getElementById('appTitleEl');
-    const bioEl = document.getElementById('bioEl');
-    const profilePic = document.getElementById('profilePic');
-    const textColor = getSetting('text_color') || '#ffffff';
-
-    titleEl.textContent = getSetting('app_title') || DEFAULT_SETTINGS.app_title;
-    titleEl.style.color = textColor;
-    bioEl.textContent = getSetting('bio_text') || DEFAULT_SETTINGS.bio_text;
-    bioEl.style.color = textColor;
-
-    const pic = getSetting('profile_pic');
-    if (pic) {
-      profilePic.innerHTML = `<img src="${pic}" alt="Foto profil" class="w-full h-full object-cover" loading="lazy" onerror="this.parentElement.innerHTML='👤'; console.error('Profile image failed:', this.src);">`;
-    } else {
-      profilePic.innerHTML = '👤';
-    }
-
-    // Show admin badge
-    const badge = document.getElementById('adminBadgeEl');
-    if (isAdmin) badge.classList.remove('hidden');
-    else badge.classList.add('hidden');
-  }
-
-  // ======= RENDER SOCIAL LINKS =======
-  function renderSocialLinks() {
-    const container = document.getElementById('socialLinksContainer');
-    const existing = new Map([...container.children].map(el => [el.dataset.id, el]));
-    const ids = new Set();
-
-    socialLinks.forEach(link => {
-      const id = link.__backendId;
-      ids.add(id);
-      const iconData = SOCIAL_ICONS[link.category] || SOCIAL_ICONS.link;
-
-      if (existing.has(id)) {
-        // Update existing
-        const el = existing.get(id);
-        el.querySelector('.social-icon-inner').innerHTML = iconData.icon;
-        el.style.background = iconData.color;
-        el.onclick = () => window.open(link.url, '_blank', 'noopener,noreferrer');
-      } else {
-        const el = document.createElement('a');
-        el.dataset.id = id;
-        el.href = link.url;
-        el.target = '_blank';
-        el.rel = 'noopener noreferrer';
-        el.className = 'social-btn w-10 h-10 rounded-full flex items-center justify-center text-white';
-        el.style.background = iconData.color;
-        el.title = link.name || iconData.label;
-        el.innerHTML = `<span class="social-icon-inner">${iconData.icon}</span>`;
-        el.onclick = (e) => { e.preventDefault(); window.open(link.url, '_blank', 'noopener,noreferrer'); };
-        container.appendChild(el);
-      }
-    });
-
-    // Remove deleted
-    existing.forEach((el, id) => { if (!ids.has(id)) el.remove(); });
-  }
-
-  // ======= RENDER CATEGORIES =======
-  function renderCategories() {
-    const container = document.getElementById('categoryPills');
-    const allCats = ['Semua', ...categories];
-    const textColor = getSetting('text_color') || '#ffffff';
-    const accentColor = getSetting('accent_color') || '#667eea';
-
-    container.innerHTML = '';
-    allCats.forEach(cat => {
-      const pill = document.createElement('button');
-      pill.className = `cat-pill flex-shrink-0 px-4 py-2 rounded-full text-sm font-medium transition-all ${activeCategory === cat ? 'active' : ''}`;
-      pill.style.color = textColor;
-      if (activeCategory === cat) {
-        pill.style.background = accentColor;
-        pill.style.color = '#ffffff';
-      } else {
-        pill.style.background = 'rgba(255,255,255,0.08)';
-        pill.style.border = '1px solid rgba(255,255,255,0.1)';
-      }
-      pill.textContent = cat;
-      pill.setAttribute('aria-label', `Kategori ${cat}`);
-      pill.onclick = () => { activeCategory = cat; renderCategories(); renderProducts(); };
-      container.appendChild(pill);
-    });
-  }
-
-  // ======= RENDER PRODUCTS =======
-  function renderProducts() {
-    const grid = document.getElementById('productsGrid');
-    const noMsg = document.getElementById('noProductsMsg');
-    const textColor = getSetting('text_color') || '#ffffff';
-    const accentColor = getSetting('accent_color') || '#667eea';
-
-    let filtered = products;
-    if (activeCategory !== 'Semua') {
-      filtered = filtered.filter(p => p.category === activeCategory);
-    }
-    if (searchQuery) {
-      const q = searchQuery.toLowerCase();
-      filtered = filtered.filter(p => (p.name || '').toLowerCase().includes(q) || (p.category || '').toLowerCase().includes(q));
-    }
-
-    filtered.sort((a, b) => (a.order_index || 0) - (b.order_index || 0));
-
-    if (filtered.length === 0) {
-      grid.innerHTML = '';
-      noMsg.classList.remove('hidden');
-      noMsg.style.color = textColor;
-      return;
-    }
-    noMsg.classList.add('hidden');
-
-    const existingCards = new Map([...grid.children].map(el => [el.dataset.id, el]));
-    const ids = new Set();
-
-    filtered.forEach((product, i) => {
-      const id = product.__backendId;
-      ids.add(id);
-
-      if (existingCards.has(id)) {
-        updateProductCard(existingCards.get(id), product, textColor, accentColor);
-      } else {
-        const card = createProductCard(product, textColor, accentColor, i);
-        grid.appendChild(card);
-      }
-    });
-
-    existingCards.forEach((el, id) => { if (!ids.has(id)) el.remove(); });
-  }
-
-  function createProductCard(product, textColor, accentColor, index) {
-    const card = document.createElement('div');
-    card.dataset.id = product.__backendId;
-    card.className = 'product-card glass rounded-2xl overflow-hidden anim-fade-up';
-    card.style.animationDelay = `${index * 0.05}s`;
-    card.style.opacity = '0';
-    updateProductCardInner(card, product, textColor, accentColor);
-    return card;
-  }
-
-  function updateProductCard(card, product, textColor, accentColor) {
-    updateProductCardInner(card, product, textColor, accentColor);
-  }
-
-  function updateProductCardInner(card, product, textColor, accentColor) {
-    const hasImage = product.image_url && product.image_url.trim();
-    card.innerHTML = `
-      <div class="flex items-center gap-4 p-4">
-        ${hasImage ? `<div class="w-16 h-16 rounded-xl overflow-hidden flex-shrink-0 bg-white/5">
-          <img src="${product.image_url}" alt="${product.name || 'Produk'}" class="w-full h-full object-cover" loading="lazy" onerror="this.parentElement.innerHTML='📦'; this.parentElement.classList.add('flex','items-center','justify-center','text-2xl');">
-        </div>` : `<div class="w-16 h-16 rounded-xl flex-shrink-0 flex items-center justify-center text-2xl" style="background:rgba(255,255,255,0.05);">📦</div>`}
-        <div class="flex-1 min-w-0">
-          <h3 class="font-bold text-sm truncate" style="color:${textColor}">${product.name || 'Produk tanpa nama'}</h3>
-          ${product.category ? `<span class="inline-block text-xs px-2 py-0.5 rounded-full mt-1 font-medium" style="background:${accentColor}33; color:${accentColor}">${product.category}</span>` : ''}
-          ${product.price ? `<p class="text-xs mt-1 font-semibold opacity-70" style="color:${textColor}">${product.price}</p>` : ''}
-        </div>
-        <div class="flex items-center gap-2 flex-shrink-0">
-          ${isAdmin ? `<button class="edit-product-btn w-8 h-8 rounded-full flex items-center justify-center hover:bg-white/10 transition" data-id="${product.__backendId}" aria-label="Edit produk">
-            <svg class="w-4 h-4" fill="none" stroke="${textColor}" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M11 5H6a2 2 0 00-2 2v11a2 2 0 002 2h11a2 2 0 002-2v-5m-1.414-9.414a2 2 0 112.828 2.828L11.828 15H9v-2.828l8.586-8.586z"/></svg>
-          </button>` : ''}
-          <a href="${product.url || '#'}" target="_blank" rel="noopener noreferrer" class="w-10 h-10 rounded-full flex items-center justify-center text-white font-bold text-sm transition hover:scale-110" style="background:${accentColor}" aria-label="Beli ${product.name || 'produk'}">
-            <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M10 6H6a2 2 0 00-2 2v10a2 2 0 002 2h10a2 2 0 002-2v-4M14 4h6m0 0v6m0-6L10 14"/></svg>
-          </a>
-        </div>
-      </div>
-    `;
-
-    // Attach edit handler
-    if (isAdmin) {
-      const editBtn = card.querySelector('.edit-product-btn');
-      if (editBtn) {
-        editBtn.onclick = (e) => {
-          e.stopPropagation();
-          openEditProductModal(product);
-        };
-      }
-    }
-  }
-
-  // ======= SEARCH =======
-  document.getElementById('searchInput').addEventListener('input', (e) => {
-    searchQuery = e.target.value;
-    renderProducts();
-  });
-
-  // ======= ADMIN MODE =======
-  function checkAdminMode() {
-    const params = new URLSearchParams(window.location.search);
-    isAdmin = params.get('admin') === 'true' || window.location.hash.includes('admin');
-
-    // Also check for stored admin state
-    if (!isAdmin) {
-      // Default to admin for the creator
-      isAdmin = true;
-    }
-
-    if (isAdmin) {
-      document.getElementById('fabBtn').classList.remove('hidden');
-      document.getElementById('bottomBar').classList.remove('hidden');
-      document.getElementById('contentLayer').style.paddingBottom = '80px';
-    }
-  }
-
-  // ======= MODALS =======
-  function closeAllModals() {
-    document.getElementById('modalsContainer').innerHTML = '';
-  }
-
-  // --- Add/Edit Product Modal ---
-  function openAddProductModal() {
-    openEditProductModal(null);
-  }
-
-  function openEditProductModal(product) {
-    const isEdit = !!product;
-    const mc = document.getElementById('modalsContainer');
-    const textColor = getSetting('text_color') || '#ffffff';
-    const bgColor = getSetting('bg_color') || '#1a1a2e';
-    const accentColor = getSetting('accent_color') || '#667eea';
-
-    const modal = document.createElement('div');
-    modal.className = 'modal-overlay anim-scale-in';
-    modal.innerHTML = `
-      <div class="modal-content glass-strong" style="color:${textColor}">
-        <div class="flex items-center justify-between mb-6">
-          <h2 class="text-lg font-bold">${isEdit ? 'Edit Produk' : 'Tambah Produk'}</h2>
-          <button class="close-modal w-8 h-8 rounded-full flex items-center justify-center hover:bg-white/10 transition" aria-label="Tutup">
-            <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12"/></svg>
-          </button>
-        </div>
-        <form id="productForm" class="space-y-4">
-          <div>
-            <label for="prodName" class="block text-sm font-medium mb-1 opacity-70">Nama Produk *</label>
-            <input id="prodName" type="text" class="input-field" placeholder="Masukkan nama produk" value="${isEdit ? (product.name || '') : ''}" required style="color:${textColor}">
-          </div>
-          <div>
-            <label for="prodUrl" class="block text-sm font-medium mb-1 opacity-70">Link Affiliate *</label>
-            <input id="prodUrl" type="url" class="input-field" placeholder="https://..." value="${isEdit ? (product.url || '') : ''}" required style="color:${textColor}">
-          </div>
-          <div>
-            <label for="prodCategory" class="block text-sm font-medium mb-1 opacity-70">Kategori</label>
-            <input id="prodCategory" type="text" class="input-field" placeholder="Contoh: Elektronik, Fashion" value="${isEdit ? (product.category || '') : ''}" list="catList" style="color:${textColor}">
-            <datalist id="catList">${categories.map(c => `<option value="${c}">`).join('')}</datalist>
-          </div>
-          <div>
-            <label for="prodImage" class="block text-sm font-medium mb-1 opacity-70">URL Gambar (opsional)</label>
-            <input id="prodImage" type="url" class="input-field" placeholder="https://gambar-produk.jpg" value="${isEdit ? (product.image_url || '') : ''}" style="color:${textColor}">
-          </div>
-          <div>
-            <label for="prodPrice" class="block text-sm font-medium mb-1 opacity-70">Harga (opsional)</label>
-            <input id="prodPrice" type="text" class="input-field" placeholder="Rp 100.000" value="${isEdit ? (product.price || '') : ''}" style="color:${textColor}">
-          </div>
-          <div class="flex gap-3 pt-2">
-            ${isEdit ? `<button type="button" id="deleteProductBtn" class="flex-1 py-3 rounded-xl font-bold text-sm transition" style="background:rgba(239,68,68,0.2); color:#ef4444; border:1px solid rgba(239,68,68,0.3);">Hapus</button>` : ''}
-            <button type="submit" id="saveProductBtn" class="flex-1 py-3 rounded-xl font-bold text-sm text-white transition hover:opacity-90" style="background:${accentColor}">${isEdit ? 'Simpan' : 'Tambahkan'}</button>
-          </div>
-        </form>
-      </div>
-    `;
-    mc.appendChild(modal);
-
-    modal.querySelector('.close-modal').onclick = closeAllModals;
-    modal.onclick = (e) => { if (e.target === modal) closeAllModals(); };
-
-    const form = modal.querySelector('#productForm');
-    const saveBtn = modal.querySelector('#saveProductBtn');
-
-    form.onsubmit = async (e) => {
-      e.preventDefault();
-      const name = document.getElementById('prodName').value.trim();
-      const url = document.getElementById('prodUrl').value.trim();
-      const category = document.getElementById('prodCategory').value.trim();
-      const image_url = document.getElementById('prodImage').value.trim();
-      const price = document.getElementById('prodPrice').value.trim();
-
-      if (!name || !url) { showToast('Nama dan link wajib diisi', 'error'); return; }
-
-      saveBtn.disabled = true;
-      saveBtn.textContent = 'Menyimpan...';
-
-      if (isEdit) {
-        product.name = name;
-        product.url = url;
-        product.category = category;
-        product.image_url = image_url;
-        product.price = price;
-        const r = await window.dataSdk.update(product);
-        if (r.isOk) { showToast('Produk diperbarui!'); closeAllModals(); }
-        else { showToast('Gagal memperbarui', 'error'); saveBtn.disabled = false; saveBtn.textContent = 'Simpan'; }
-      } else {
-        if (allData.length >= 999) { showToast('Batas maksimal 999 data tercapai!', 'error'); saveBtn.disabled = false; saveBtn.textContent = 'Tambahkan'; return; }
-        const r = await window.dataSdk.create({ type: 'product', name, url, category, image_url, price, order_index: products.length, created_at: new Date().toISOString(), setting_key: '', setting_value: '' });
-        if (r.isOk) { showToast('Produk ditambahkan!'); closeAllModals(); }
-        else { showToast('Gagal menambahkan', 'error'); saveBtn.disabled = false; saveBtn.textContent = 'Tambahkan'; }
-      }
-    };
-
-    if (isEdit) {
-      const deleteBtn = modal.querySelector('#deleteProductBtn');
-      deleteBtn.onclick = () => {
-        deleteBtn.innerHTML = '<span class="confirm-delete">Yakin hapus?</span>';
-        deleteBtn.style.background = 'rgba(239,68,68,0.5)';
-        deleteBtn.onclick = async () => {
-          deleteBtn.disabled = true;
-          deleteBtn.textContent = 'Menghapus...';
-          const r = await window.dataSdk.delete(product);
-          if (r.isOk) { showToast('Produk dihapus!'); closeAllModals(); }
-          else { showToast('Gagal menghapus', 'error'); deleteBtn.disabled = false; }
-        };
-      };
-    }
-  }
-
-  // --- Categories Management Modal ---
-  function openCategoriesModal() {
-    const mc = document.getElementById('modalsContainer');
-    const textColor = getSetting('text_color') || '#ffffff';
-    const accentColor = getSetting('accent_color') || '#667eea';
-
-    const modal = document.createElement('div');
-    modal.className = 'modal-overlay anim-scale-in';
-
-    function renderCatList() {
-      const catListEl = modal.querySelector('#catListManage');
-      if (!catListEl) return;
-
-      if (categories.length === 0) {
-        catListEl.innerHTML = `<div class="text-center py-8 opacity-40"><p class="text-sm">Belum ada kategori</p><p class="text-xs mt-1">Kategori otomatis dibuat saat menambah produk</p></div>`;
-        return;
-      }
-
-      catListEl.innerHTML = categories.map(cat => {
-        const count = products.filter(p => p.category === cat).length;
-        return `<div class="flex items-center justify-between p-3 rounded-xl glass mb-2">
-          <div>
-            <span class="font-medium text-sm">${cat}</span>
-            <span class="text-xs opacity-50 ml-2">${count} produk</span>
-          </div>
-          <button class="rename-cat-btn text-xs px-3 py-1 rounded-lg hover:bg-white/10 transition opacity-60 hover:opacity-100" data-cat="${cat}">Rename</button>
-        </div>`;
-      }).join('');
-
-      catListEl.querySelectorAll('.rename-cat-btn').forEach(btn => {
-        btn.onclick = () => openRenameCategoryInline(btn, btn.dataset.cat);
-      });
-    }
-
-    modal.innerHTML = `
-      <div class="modal-content glass-strong" style="color:${textColor}">
-        <div class="flex items-center justify-between mb-6">
-          <h2 class="text-lg font-bold">Kelola Kategori</h2>
-          <button class="close-modal w-8 h-8 rounded-full flex items-center justify-center hover:bg-white/10 transition" aria-label="Tutup">
-            <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12"/></svg>
-          </button>
-        </div>
-        <div id="catListManage"></div>
-        <p class="text-xs opacity-40 mt-4 text-center">Kategori otomatis muncul dari produk yang ditambahkan</p>
-      </div>
-    `;
-    mc.appendChild(modal);
-
-    modal.querySelector('.close-modal').onclick = closeAllModals;
-    modal.onclick = (e) => { if (e.target === modal) closeAllModals(); };
-    renderCatList();
-  }
-
-  function openRenameCategoryInline(btnEl, oldCat) {
-    const parent = btnEl.parentElement;
-    parent.innerHTML = `
-      <div class="flex items-center gap-2 w-full">
-        <input type="text" class="input-field flex-1 text-sm" value="${oldCat}" style="color:inherit; padding:8px 12px;">
-        <button class="save-rename px-3 py-2 rounded-lg text-xs font-bold" style="background:rgba(16,185,129,0.3); color:#10b981;">OK</button>
-        <button class="cancel-rename px-3 py-2 rounded-lg text-xs font-bold" style="background:rgba(239,68,68,0.2); color:#ef4444;">✕</button>
-      </div>
-    `;
-    const input = parent.querySelector('input');
-    input.focus();
-    input.select();
-
-    parent.querySelector('.save-rename').onclick = async () => {
-      const newCat = input.value.trim();
-      if (!newCat || newCat === oldCat) { closeAllModals(); return; }
-      const toUpdate = products.filter(p => p.category === oldCat);
-      for (const p of toUpdate) {
-        p.category = newCat;
-        await window.dataSdk.update(p);
-      }
-      showToast(`Kategori diubah ke "${newCat}"`);
-      closeAllModals();
-    };
-    parent.querySelector('.cancel-rename').onclick = closeAllModals;
-  }
-
-  // --- Settings Modal ---
-  function openSettingsModal() {
-    const mc = document.getElementById('modalsContainer');
-    const textColor = getSetting('text_color') || '#ffffff';
-    const accentColor = getSetting('accent_color') || '#667eea';
-
-    const modal = document.createElement('div');
-    modal.className = 'modal-overlay';
-    modal.innerHTML = `
-      <div class="modal-content glass-strong anim-scale-in" style="color:${textColor}">
-        <div class="flex items-center justify-between mb-6">
-          <h2 class="text-lg font-bold">⚙️ Pengaturan</h2>
-          <button class="close-modal w-8 h-8 rounded-full flex items-center justify-center hover:bg-white/10 transition" aria-label="Tutup">
-            <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12"/></svg>
-          </button>
-        </div>
-
-        <div class="space-y-6">
-          <!-- Profile Picture -->
-          <div>
-            <label class="block text-sm font-semibold mb-2 opacity-80">Foto Profil</label>
-            <div class="flex items-center gap-4">
-              <div id="settingProfilePreview" class="w-16 h-16 rounded-full overflow-hidden flex items-center justify-center text-2xl border-2" style="border-color:rgba(255,255,255,0.2); background:rgba(255,255,255,0.05);">
-                ${getSetting('profile_pic') ? `<img src="${getSetting('profile_pic')}" class="w-full h-full object-cover" loading="lazy" onerror="this.parentElement.innerHTML='👤';">` : '👤'}
-              </div>
-              <label class="cursor-pointer px-4 py-2 rounded-xl text-sm font-medium transition hover:opacity-80" style="background:rgba(255,255,255,0.1); border:1px solid rgba(255,255,255,0.15);">
-                Pilih Foto
-                <input type="file" accept="image/*" id="profilePicInput" class="hidden">
-              </label>
-            </div>
-          </div>
-
-          <!-- App Title -->
-          <div>
-            <label for="settingTitle" class="block text-sm font-semibold mb-2 opacity-80">Judul Aplikasi</label>
-            <input id="settingTitle" type="text" class="input-field" value="${getSetting('app_title') || DEFAULT_SETTINGS.app_title}" style="color:${textColor}">
-          </div>
-
-          <!-- Bio -->
-          <div>
-            <label for="settingBio" class="block text-sm font-semibold mb-2 opacity-80">Bio</label>
-            <textarea id="settingBio" class="input-field" rows="3" style="color:${textColor}; resize:none;">${getSetting('bio_text') || DEFAULT_SETTINGS.bio_text}</textarea>
-          </div>
-
-          <!-- Background -->
-          <div>
-            <label class="block text-sm font-semibold mb-2 opacity-80">Background</label>
-            <div class="flex items-center gap-3">
-              <div class="flex items-center gap-2">
-                <span class="text-xs opacity-60">Warna:</span>
-                <div class="color-pick">
-                  <input type="color" id="settingBgColor" value="${getSetting('bg_color') || DEFAULT_SETTINGS.bg_color}">
-                </div>
-              </div>
-              <span class="text-xs opacity-40">atau</span>
-              <label class="cursor-pointer px-3 py-2 rounded-xl text-xs font-medium transition hover:opacity-80" style="background:rgba(255,255,255,0.1); border:1px solid rgba(255,255,255,0.15);">
-                📷 Gambar
-                <input type="file" accept="image/*" id="bgImageInput" class="hidden">
-              </label>
-              ${getSetting('bg_image') ? `<button id="removeBgImg" class="text-xs px-3 py-2 rounded-xl font-medium" style="background:rgba(239,68,68,0.2); color:#ef4444;">Hapus</button>` : ''}
-            </div>
-          </div>
-
-          <!-- Text Color -->
-          <div>
-            <label class="block text-sm font-semibold mb-2 opacity-80">Warna Tulisan</label>
-            <div class="flex items-center gap-3">
-              <div class="color-pick">
-                <input type="color" id="settingTextColor" value="${getSetting('text_color') || DEFAULT_SETTINGS.text_color}">
-              </div>
-              <span class="text-xs opacity-50">${getSetting('text_color') || DEFAULT_SETTINGS.text_color}</span>
-            </div>
-          </div>
-
-          <!-- Accent Color -->
-          <div>
-            <label class="block text-sm font-semibold mb-2 opacity-80">Warna Aksen</label>
-            <div class="flex items-center gap-3">
-              <div class="color-pick">
-                <input type="color" id="settingAccentColor" value="${getSetting('accent_color') || DEFAULT_SETTINGS.accent_color}">
-              </div>
-              <span class="text-xs opacity-50">${getSetting('accent_color') || DEFAULT_SETTINGS.accent_color}</span>
-            </div>
-          </div>
-
-          <!-- Social Media Management -->
-          <div>
-            <div class="flex items-center justify-between mb-3">
-              <label class="text-sm font-semibold opacity-80">Sosial Media</label>
-              <button id="addSocialBtn" class="text-xs px-3 py-1.5 rounded-lg font-medium" style="background:${accentColor}; color:#fff;">+ Tambah</button>
-            </div>
-            <div id="socialListSettings" class="space-y-2"></div>
-          </div>
-
-          <!-- Save Button -->
-          <button id="saveSettingsBtn" class="w-full py-3.5 rounded-xl font-bold text-white text-sm transition hover:opacity-90" style="background:${accentColor}">
-            ✅ Selesai
-          </button>
-        </div>
-      </div>
-    `;
-    mc.appendChild(modal);
-
-    modal.querySelector('.close-modal').onclick = closeAllModals;
-    modal.onclick = (e) => { if (e.target === modal) closeAllModals(); };
-
-    // Render social list
-    renderSocialListSettings();
-
-    // Profile pic upload
-    document.getElementById('profilePicInput').onchange = (e) => {
-      const file = e.target.files[0];
-      if (file) {
-        const reader = new FileReader();
-        reader.onload = (ev) => {
-          const preview = document.getElementById('settingProfilePreview');
-          preview.innerHTML = `<img src="${ev.target.result}" class="w-full h-full object-cover" loading="lazy">`;
-          preview.dataset.newPic = ev.target.result;
-        };
-        reader.readAsDataURL(file);
-      }
-    };
-
-    // BG image upload
-    document.getElementById('bgImageInput').onchange = (e) => {
-      const file = e.target.files[0];
-      if (file) {
-        const reader = new FileReader();
-        reader.onload = (ev) => {
-          document.getElementById('bgImageInput').dataset.newBg = ev.target.result;
-          showToast('Background dipilih!', 'info');
-        };
-        reader.readAsDataURL(file);
-      }
-    };
-
-    // Remove bg image
-    const removeBgBtn = document.getElementById('removeBgImg');
-    if (removeBgBtn) {
-      removeBgBtn.onclick = () => { removeBgBtn.dataset.removeBg = 'true'; removeBgBtn.textContent = 'Akan dihapus'; removeBgBtn.style.opacity = '0.5'; };
-    }
-
-    // Add social btn
-    document.getElementById('addSocialBtn').onclick = openAddSocialModal;
-
-    // Save settings
-    document.getElementById('saveSettingsBtn').onclick = async () => {
-      const btn = document.getElementById('saveSettingsBtn');
-      btn.disabled = true;
-      btn.textContent = 'Menyimpan...';
-
-      const title = document.getElementById('settingTitle').value.trim();
-      const bio = document.getElementById('settingBio').value.trim();
-      const bgColor = document.getElementById('settingBgColor').value;
-      const textColorVal = document.getElementById('settingTextColor').value;
-      const accentColorVal = document.getElementById('settingAccentColor').value;
-
-      await saveSetting('app_title', title);
-      await saveSetting('bio_text', bio);
-      await saveSetting('bg_color', bgColor);
-      await saveSetting('text_color', textColorVal);
-      await saveSetting('accent_color', accentColorVal);
-
-      // Profile pic
-      const profilePreview = document.getElementById('settingProfilePreview');
-      if (profilePreview.dataset.newPic) {
-        await saveSetting('profile_pic', profilePreview.dataset.newPic);
-      }
-
-      // BG image
-      const bgInput = document.getElementById('bgImageInput');
-      if (bgInput.dataset.newBg) {
-        await saveSetting('bg_image', bgInput.dataset.newBg);
-      }
-
-      const removeBg = document.getElementById('removeBgImg');
-      if (removeBg && removeBg.dataset.removeBg === 'true') {
-        await saveSetting('bg_image', '');
-      }
-
-      // Also update elementSdk config
-      if (window.elementSdk) {
-        window.elementSdk.setConfig({
-          app_title: title,
-          bio_text: bio
-        });
-      }
-
-      showToast('Pengaturan disimpan!');
-      closeAllModals();
-    };
-  }
-
-  function renderSocialListSettings() {
-    const container = document.getElementById('socialListSettings');
-    if (!container) return;
-
-    if (socialLinks.length === 0) {
-      container.innerHTML = `<div class="text-center py-4 opacity-40 text-sm">Belum ada sosial media</div>`;
-      return;
-    }
-
-    container.innerHTML = socialLinks.map(link => {
-      const iconData = SOCIAL_ICONS[link.category] || SOCIAL_ICONS.link;
-      return `<div class="flex items-center gap-3 p-3 rounded-xl glass" data-social-id="${link.__backendId}">
-        <div class="w-8 h-8 rounded-full flex items-center justify-center flex-shrink-0 text-white" style="background:${iconData.color}">
-          ${iconData.icon}
-        </div>
-        <div class="flex-1 min-w-0">
-          <p class="text-sm font-medium truncate">${link.name || iconData.label}</p>
-          <p class="text-xs opacity-40 truncate">${link.url}</p>
-        </div>
-        <button class="del-social-btn w-8 h-8 rounded-full flex items-center justify-center hover:bg-red-500/20 transition" data-id="${link.__backendId}" aria-label="Hapus sosial media">
-          <svg class="w-4 h-4" fill="none" stroke="#ef4444" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 7l-.867 12.142A2 2 0 0116.138 21H7.862a2 2 0 01-1.995-1.858L5 7m5 4v6m4-6v6m1-10V4a1 1 0 00-1-1h-4a1 1 0 00-1 1v3M4 7h16"/></svg>
-        </button>
-      </div>`;
-    }).join('');
-
-    container.querySelectorAll('.del-social-btn').forEach(btn => {
-      btn.onclick = () => {
-        const id = btn.dataset.id;
-        btn.innerHTML = '<span class="text-xs text-red-400 font-bold">Yakin?</span>';
-        btn.onclick = async () => {
-          const link = socialLinks.find(s => s.__backendId === id);
-          if (link) {
-            btn.innerHTML = '...';
-            const r = await window.dataSdk.delete(link);
-            if (r.isOk) { showToast('Dihapus!'); renderSocialListSettings(); }
-            else showToast('Gagal menghapus', 'error');
-          }
-        };
-      };
-    });
-  }
-
-  // --- Add Social Modal ---
-  function openAddSocialModal() {
-    const mc = document.getElementById('modalsContainer');
-    const textColor = getSetting('text_color') || '#ffffff';
-    const accentColor = getSetting('accent_color') || '#667eea';
-
-    // Create a sub-modal on top
-    const modal = document.createElement('div');
-    modal.className = 'modal-overlay';
-    modal.style.zIndex = '150';
-    modal.innerHTML = `
-      <div class="modal-content glass-strong anim-scale-in" style="color:${textColor}; max-width:400px;">
-        <h3 class="text-base font-bold mb-4">Tambah Sosial Media</h3>
-
-        <div class="grid grid-cols-3 gap-2 mb-4" id="socialTypeGrid">
-          ${Object.entries(SOCIAL_ICONS).map(([key, val]) => `
-            <button class="social-type-option flex flex-col items-center gap-2 p-3 rounded-xl transition hover:bg-white/10" style="background:rgba(255,255,255,0.05); border:2px solid transparent;" data-type="${key}">
-              <div class="w-8 h-8 rounded-full flex items-center justify-center text-white" style="background:${val.color}">${val.icon}</div>
-              <span class="text-xs opacity-70">${val.label}</span>
-            </button>
-          `).join('')}
-        </div>
-
-        <div id="socialFormFields" class="space-y-3 hidden">
-          <div>
-            <label for="socialName" class="block text-xs font-medium mb-1 opacity-60">Nama (opsional)</label>
-            <input id="socialName" type="text" class="input-field text-sm" placeholder="Nama tampilan" style="color:${textColor}">
-          </div>
-          <div>
-            <label for="socialUrl" class="block text-xs font-medium mb-1 opacity-60">URL / Link *</label>
-            <input id="socialUrl" type="url" class="input-field text-sm" placeholder="https://..." style="color:${textColor}" required>
-          </div>
-          <button id="saveSocialBtn" class="w-full py-3 rounded-xl font-bold text-sm text-white" style="background:${accentColor}">Tambahkan</button>
-        </div>
-
-        <button class="close-social-modal mt-3 w-full py-2 text-sm opacity-50 hover:opacity-80 transition">Batal</button>
-      </div>
-    `;
-    mc.appendChild(modal);
-
-    let selectedType = null;
-
-    modal.querySelectorAll('.social-type-option').forEach(btn => {
-      btn.onclick = () => {
-        selectedType = btn.dataset.type;
-        modal.querySelectorAll('.social-type-option').forEach(b => b.style.borderColor = 'transparent');
-        btn.style.borderColor = accentColor;
-        document.getElementById('socialFormFields').classList.remove('hidden');
-        const iconData = SOCIAL_ICONS[selectedType];
-        document.getElementById('socialName').placeholder = iconData.label;
-      };
-    });
-
-    document.getElementById('saveSocialBtn').onclick = async () => {
-      const url = document.getElementById('socialUrl').value.trim();
-      if (!url) { showToast('URL wajib diisi', 'error'); return; }
-      if (!selectedType) { showToast('Pilih jenis sosmed', 'error'); return; }
-
-      const name = document.getElementById('socialName').value.trim() || SOCIAL_ICONS[selectedType].label;
-      const btn = document.getElementById('saveSocialBtn');
-      btn.disabled = true;
-      btn.textContent = 'Menyimpan...';
-
-      if (allData.length >= 999) { showToast('Batas data tercapai!', 'error'); btn.disabled = false; btn.textContent = 'Tambahkan'; return; }
-
-      const r = await window.dataSdk.create({ type: 'social', name, url, category: selectedType, image_url: '', price: '', order_index: socialLinks.length, created_at: new Date().toISOString(), setting_key: '', setting_value: '' });
-      if (r.isOk) {
-        showToast('Sosmed ditambahkan!');
-        modal.remove();
-        setTimeout(renderSocialListSettings, 300);
-      } else {
-        showToast('Gagal menambahkan', 'error');
-        btn.disabled = false;
-        btn.textContent = 'Tambahkan';
-      }
-    };
-
-    modal.querySelector('.close-social-modal').onclick = () => modal.remove();
-    modal.onclick = (e) => { if (e.target === modal) modal.remove(); };
-  }
-
-  // ======= TAB NAVIGATION =======
-  document.querySelectorAll('.tab-item').forEach(tab => {
-    tab.onclick = () => {
-      const tabName = tab.dataset.tab;
-      document.querySelectorAll('.tab-item').forEach(t => { t.classList.remove('active'); t.style.opacity = '0.5'; });
-      tab.classList.add('active');
-      tab.style.opacity = '0.9';
-
-      if (tabName === 'home') {
-        closeAllModals();
-      } else if (tabName === 'categories') {
-        openCategoriesModal();
-      } else if (tabName === 'settings') {
-        openSettingsModal();
-      }
-    };
-  });
-
-  // ======= FAB =======
-  document.getElementById('fabBtn').onclick = openAddProductModal;
-
-  // ======= ELEMENT SDK =======
-  const defaultConfig = {
-    app_title: 'My Affiliate Hub',
-    bio_text: 'Temukan produk terbaik pilihan saya ✨',
-    text_color: '#ffffff',
-    bg_color: '#0f0f1e',
-    accent_color: '#667eea',
-    font_family: 'Plus Jakarta Sans',
-    font_size: 14
-  };
-
-  async function onConfigChange(config) {
-    const title = config.app_title || defaultConfig.app_title;
-    const bio = config.bio_text || defaultConfig.bio_text;
-    const textColor = config.text_color || defaultConfig.text_color;
-    const bgColor = config.bg_color || defaultConfig.bg_color;
-    const accentColor = config.accent_color || defaultConfig.accent_color;
-    const fontFamily = config.font_family || defaultConfig.font_family;
-    const fontSize = config.font_size || defaultConfig.font_size;
-
-    // Update title and bio in DOM
-    const titleEl = document.getElementById('appTitleEl');
-    const bioEl = document.getElementById('bioEl');
-    if (titleEl) { titleEl.textContent = title; titleEl.style.color = textColor; }
-    if (bioEl) { bioEl.textContent = bio; bioEl.style.color = textColor; }
-
-    // Apply font
-    document.body.style.fontFamily = `${fontFamily}, 'Plus Jakarta Sans', sans-serif`;
-    if (titleEl) titleEl.style.fontFamily = `${fontFamily}, 'Plus Jakarta Sans', sans-serif`;
-    if (bioEl) bioEl.style.fontFamily = `${fontFamily}, 'Plus Jakarta Sans', sans-serif`;
-
-    // Apply font size
-    document.body.style.fontSize = `${fontSize}px`;
-    if (titleEl) titleEl.style.fontSize = `${fontSize * 1.8}px`;
-    if (bioEl) bioEl.style.fontSize = `${fontSize * 0.9}px`;
-
-    // Apply colors
-    document.body.style.color = textColor;
-    const searchInput = document.getElementById('searchInput');
-    if (searchInput) searchInput.style.color = textColor;
-
-    // Save to Data SDK if changed from edit panel
-    if (config.app_title && config.app_title !== getSetting('app_title')) {
-      // Will be saved when user clicks "Selesai" in settings
-    }
-  }
-
-  function mapToCapabilities(config) {
-    return {
-      recolorables: [
-        {
-          get: () => config.bg_color || defaultConfig.bg_color,
-          set: (v) => { config.bg_color = v; window.elementSdk.setConfig({ bg_color: v }); }
-        },
-        {
-          get: () => config.text_color || defaultConfig.text_color,
-          set: (v) => { config.text_color = v; window.elementSdk.setConfig({ text_color: v }); }
-        },
-        {
-          get: () => config.accent_color || defaultConfig.accent_color,
-          set: (v) => { config.accent_color = v; window.elementSdk.setConfig({ accent_color: v }); }
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>Milkshake Ultimate Pro</title>
+    
+    <!-- Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- Font Awesome -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <!-- SortableJS -->
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/Sortable/1.15.0/Sortable.min.js"></script>
+
+    <!-- FIREBASE SDK -->
+    <script src="https://www.gstatic.com/firebasejs/9.22.0/firebase-app-compat.js"></script>
+    <script src="https://www.gstatic.com/firebasejs/9.22.0/firebase-firestore-compat.js"></script>
+
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;600;800&family=Playfair+Display:wght@400;700&family=Roboto+Mono:wght@400&family=Dancing+Script:wght@700&display=swap');
+        
+        .font-poppins { font-family: 'Poppins', sans-serif; }
+        .font-playfair { font-family: 'Playfair Display', serif; }
+        .font-mono { font-family: 'Roboto Mono', monospace; }
+        .font-cursive { font-family: 'Dancing Script', cursive; }
+
+        body { overflow-x: hidden; touch-action: manipulation; }
+        .no-scrollbar::-webkit-scrollbar { display: none; }
+        .glass-panel {
+            background: rgba(255, 255, 255, 0.85);
+            backdrop-filter: blur(12px);
+            -webkit-backdrop-filter: blur(12px);
+            border: 1px solid rgba(255,255,255,0.4);
         }
-      ],
-      borderables: [],
-      fontEditable: {
-        get: () => config.font_family || defaultConfig.font_family,
-        set: (v) => { config.font_family = v; window.elementSdk.setConfig({ font_family: v }); }
-      },
-      fontSizeable: {
-        get: () => config.font_size || defaultConfig.font_size,
-        set: (v) => { config.font_size = v; window.elementSdk.setConfig({ font_size: v }); }
-      }
-    };
-  }
+        .drag-handle { cursor: grab; touch-action: none; }
+        
+        @keyframes fadeIn { from { opacity: 0; transform: translateY(10px); } to { opacity: 1; transform: translateY(0); } }
+        .animate-fade { animation: fadeIn 0.4s ease-out forwards; }
+        
+        /* Tombol Admin Melayang */
+        .fab-edit {
+            position: fixed; bottom: 20px; right: 20px; z-index: 50;
+            background: black; color: white; width: 50px; height: 50px;
+            border-radius: 50%; display: flex; align-items: center; justify-content: center;
+            box-shadow: 0 4px 12px rgba(0,0,0,0.3); transition: transform 0.2s;
+        }
+        .fab-edit:active { transform: scale(0.9); }
+    </style>
+</head>
+<body class="bg-gray-100 min-h-screen text-gray-800 transition-colors duration-300">
 
-  function mapToEditPanelValues(config) {
-    return new Map([
-      ['app_title', config.app_title || defaultConfig.app_title],
-      ['bio_text', config.bio_text || defaultConfig.bio_text]
-    ]);
-  }
+    <!-- LOADING -->
+    <div id="loader" class="fixed inset-0 bg-white z-[9999] flex flex-col items-center justify-center">
+        <div class="animate-spin rounded-full h-12 w-12 border-b-2 border-gray-900 mb-4"></div>
+        <p class="text-sm text-gray-500 animate-pulse">Memuat...</p>
+        <div id="error-message" class="hidden mt-4 p-4 bg-red-100 text-red-700 text-xs rounded-lg max-w-xs text-center border border-red-300">
+            <strong>DATABASE BELUM AKTIF</strong><br>
+            Buka Firebase Console -> Build -> Firestore Database -> Create Database (Test Mode).
+        </div>
+    </div>
 
-  // ======= INIT =======
-  async function init() {
-    checkAdminMode();
+    <!-- APP CONTAINER -->
+    <div id="app-container" class="max-w-md mx-auto min-h-screen relative shadow-2xl flex flex-col hidden bg-white">
+        <!-- Background -->
+        <div id="bg-layer" class="absolute inset-0 bg-cover bg-center z-0 transition-all duration-700">
+            <div class="absolute inset-0 bg-black/10 transition-colors" id="bg-overlay"></div>
+        </div>
 
-    // Init Element SDK
-    if (window.elementSdk) {
-      window.elementSdk.init({
-        defaultConfig,
-        onConfigChange,
-        mapToCapabilities,
-        mapToEditPanelValues
-      });
-    }
+        <!-- Tombol Admin Floating (Muncul setelah ketik admin di search) -->
+        <button id="admin-fab" onclick="openAdminPanel()" class="fab-edit hidden animate-fade">
+            <i class="fas fa-pen"></i>
+        </button>
 
-    // Init Data SDK
-    const result = await window.dataSdk.init(dataHandler);
-    if (!result.isOk) {
-      console.error('Data SDK init failed');
-      showToast('Gagal memuat data', 'error');
-    }
-  }
+        <!-- Content -->
+        <div class="relative z-10 flex-1 overflow-y-auto no-scrollbar pt-12 px-5 pb-20">
+            <!-- Profil -->
+            <div class="text-center animate-fade">
+                <div class="relative w-32 h-32 mx-auto mb-4 group">
+                    <img id="view-profile-img" src="https://via.placeholder.com/150" class="w-full h-full object-cover rounded-full border-4 border-white shadow-xl">
+                </div>
+                <h1 id="view-name" class="text-2xl font-bold tracking-tight mb-1 drop-shadow-sm">...</h1>
+                <p id="view-bio" class="text-sm opacity-90 max-w-[280px] mx-auto leading-relaxed mb-4 font-medium">...</p>
+                <!-- SOSIAL MEDIA ICONS -->
+                <div id="view-socials" class="flex justify-center gap-3 mb-6 flex-wrap"></div>
+            </div>
 
-  init();
-})();
-</script>
- <script>(function(){function c(){var b=a.contentDocument||a.contentWindow.document;if(b){var d=b.createElement('script');d.innerHTML="window.__CF$cv$params={r:'9cdb9c4324399af4',t:'MTc3MTA2MjA5My4wMDAwMDA='};var a=document.createElement('script');a.nonce='';a.src='/cdn-cgi/challenge-platform/scripts/jsd/main.js';document.getElementsByTagName('head')[0].appendChild(a);";b.getElementsByTagName('head')[0].appendChild(d)}}if(document.body){var a=document.createElement('iframe');a.height=1;a.width=1;a.style.position='absolute';a.style.top=0;a.style.left=0;a.style.border='none';a.style.visibility='hidden';document.body.appendChild(a);if('loading'!==document.readyState)c();else if(window.addEventListener)document.addEventListener('DOMContentLoaded',c);else{var e=document.onreadystatechange||function(){};document.onreadystatechange=function(b){e(b);'loading'!==document.readyState&&(document.onreadystatechange=e,c())}}}})();</script></body>
+            <!-- Search Minimalis -->
+            <div class="relative mb-6 animate-fade" style="animation-delay: 0.1s;">
+                <input type="text" id="search-bar" placeholder="Cari..." class="glass-panel w-full py-3.5 pl-11 pr-4 rounded-full shadow-sm text-sm focus:outline-none focus:ring-2 focus:ring-black/20 text-gray-800">
+                <i class="fas fa-search absolute left-4 top-1/2 transform -translate-y-1/2 text-gray-500"></i>
+            </div>
+
+            <!-- Tabs Kategori -->
+            <div id="category-tabs" class="flex gap-2 overflow-x-auto no-scrollbar mb-4 pb-2 animate-fade" style="animation-delay: 0.15s;"></div>
+
+            <!-- List Produk (Button Besar Vertikal) -->
+            <div id="view-products" class="space-y-3 pb-10 min-h-[200px]"></div>
+            
+            <div class="text-center mt-8 opacity-50 text-[10px] uppercase tracking-widest font-bold text-white drop-shadow-md">Powered by Milkshake Clone</div>
+        </div>
+    </div>
+
+    <!-- MODAL: LOGIN (RAHASIA) -->
+    <div id="modal-login" class="fixed inset-0 z-50 flex items-center justify-center bg-black/60 backdrop-blur-sm hidden animate-fade">
+        <div class="bg-white w-10/12 max-w-sm rounded-3xl p-6 shadow-2xl">
+            <h2 class="text-lg font-bold text-center mb-4">Akses Admin</h2>
+            <div class="relative mb-2">
+                <input type="password" id="login-pass-input" placeholder="Password" class="w-full p-3 bg-gray-50 rounded-xl border text-center tracking-widest focus:border-black outline-none">
+                <i class="fas fa-eye absolute right-3 top-3.5 text-gray-400 cursor-pointer" onclick="toggleVisibility('login-pass-input', this)"></i>
+            </div>
+            <p id="login-error" class="text-red-500 text-xs text-center mb-3 hidden font-bold">Kata sandi salah</p>
+            <button onclick="doLogin()" class="w-full bg-black text-white py-3 rounded-xl font-bold mb-3">Masuk</button>
+            <div class="flex justify-between text-xs px-2">
+                <button onclick="closeModal('modal-login')" class="text-gray-400">Batal</button>
+                <button onclick="openForgotPass()" class="text-blue-600 font-bold">Lupa Password?</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- ADMIN DASHBOARD -->
+    <div id="admin-panel" class="fixed inset-0 z-50 bg-gray-50 overflow-y-auto hidden">
+        <div class="max-w-md mx-auto min-h-screen bg-white shadow-2xl pb-24">
+            <div class="sticky top-0 z-20 bg-white/95 backdrop-blur px-5 py-4 border-b flex justify-between items-center shadow-sm">
+                <h2 class="font-bold text-lg"><i class="fas fa-cog mr-2"></i>Pengaturan</h2>
+                <button onclick="logoutAdmin()" class="text-red-500 text-xs font-bold bg-red-50 px-3 py-1.5 rounded-lg border border-red-100">Keluar</button>
+            </div>
+
+            <div class="p-5 space-y-8">
+                <!-- Tampilan -->
+                <section>
+                    <h3 class="text-xs font-bold text-gray-400 uppercase tracking-wider mb-3">Gaya & Tampilan</h3>
+                    <div class="flex gap-3 mb-4">
+                        <label class="flex-1 bg-gray-50 rounded-xl p-4 flex flex-col items-center justify-center cursor-pointer border border-dashed border-gray-300">
+                            <i class="fas fa-user-circle text-2xl text-gray-400 mb-2"></i><span class="text-[10px] font-bold">Profil</span>
+                            <input type="file" accept="image/*" class="hidden" onchange="compressImage(this, 'profile')">
+                        </label>
+                        <label class="flex-1 bg-gray-50 rounded-xl p-4 flex flex-col items-center justify-center cursor-pointer border border-dashed border-gray-300">
+                            <i class="fas fa-image text-2xl text-gray-400 mb-2"></i><span class="text-[10px] font-bold">Background</span>
+                            <input type="file" accept="image/*" class="hidden" onchange="compressImage(this, 'bg')">
+                        </label>
+                    </div>
+                    <div class="space-y-3">
+                        <input type="text" id="edit-name" placeholder="Nama" class="w-full p-3 rounded-xl border text-sm">
+                        <textarea id="edit-bio" rows="2" placeholder="Bio" class="w-full p-3 rounded-xl border text-sm"></textarea>
+                        <div class="grid grid-cols-2 gap-3">
+                            <div><label class="text-[10px] text-gray-500 mb-1 block">Warna Teks</label><input type="color" id="edit-text-color" class="w-full h-10 rounded-lg cursor-pointer border p-1 bg-white"></div>
+                            <div><label class="text-[10px] text-gray-500 mb-1 block">Jenis Tulisan</label><select id="edit-font" class="w-full h-10 rounded-lg border bg-white text-xs px-2"><option value="font-poppins">Modern</option><option value="font-playfair">Elegan</option><option value="font-mono">Coding</option><option value="font-cursive">Tulis Tangan</option></select></div>
+                        </div>
+                    </div>
+                    <button onclick="pushToCloud()" class="mt-3 w-full bg-black text-white py-2.5 rounded-xl text-sm font-bold">Simpan Tampilan</button>
+                </section>
+
+                <hr>
+
+                <!-- Produk -->
+                <section>
+                    <div class="flex justify-between items-center mb-3">
+                        <h3 class="text-xs font-bold text-gray-400 uppercase tracking-wider">Produk & Kategori</h3>
+                        <button onclick="openProductModal()" class="bg-pink-500 text-white text-xs px-3 py-2 rounded-lg font-bold shadow-md">+ Tambah Produk</button>
+                    </div>
+                    <div class="flex gap-2 mb-3">
+                        <input type="text" id="new-cat-name" placeholder="Kategori Baru..." class="flex-1 p-2 text-sm border rounded-lg">
+                        <button onclick="addCategory()" class="bg-gray-800 text-white px-4 rounded-lg text-xs font-bold">Tambah</button>
+                    </div>
+                    <div id="admin-cat-list" class="flex flex-col gap-2 mb-4"></div>
+                    <div id="admin-product-list" class="space-y-2"></div>
+                </section>
+
+                <hr>
+
+                <!-- Sosial Media -->
+                <section>
+                    <h3 class="text-xs font-bold text-gray-400 uppercase tracking-wider mb-3">Sosial Media</h3>
+                    <div id="admin-social-list" class="space-y-2 mb-3"></div>
+                    <div class="flex gap-2">
+                        <select id="new-soc-icon" class="w-1/3 p-2 border rounded-lg text-sm bg-white">
+                            <option value="instagram">Instagram</option>
+                            <option value="tiktok">TikTok</option>
+                            <option value="whatsapp">WhatsApp</option>
+                            <option value="facebook">Facebook</option>
+                            <option value="youtube">YouTube</option>
+                            <option value="link">Web/Lainnya</option>
+                        </select>
+                        <input type="text" id="new-soc-url" placeholder="URL Link..." class="flex-1 p-2 border rounded-lg text-sm">
+                        <button onclick="addSocial()" class="bg-gray-800 text-white px-3 rounded-lg"><i class="fas fa-plus"></i></button>
+                    </div>
+                </section>
+
+                <hr>
+
+                <!-- Keamanan -->
+                <section>
+                    <h3 class="text-xs font-bold text-gray-400 uppercase tracking-wider mb-3">Keamanan</h3>
+                    <div class="bg-blue-50 border border-blue-100 rounded-xl p-4 space-y-4">
+                        <div class="relative">
+                            <input type="password" id="edit-admin-pass" class="w-full p-2 text-xs border rounded bg-white" placeholder="Ubah Password Login">
+                            <i class="fas fa-eye absolute right-3 top-2.5 text-gray-400 cursor-pointer" onclick="toggleVisibility('edit-admin-pass', this)"></i>
+                        </div>
+                        <div id="admin-security-questions" class="space-y-2"></div>
+                        <button onclick="saveSecurity()" class="w-full bg-blue-600 text-white py-2.5 rounded-lg text-xs font-bold shadow-md">Update Keamanan</button>
+                    </div>
+                </section>
+            </div>
+        </div>
+    </div>
+
+    <!-- MODAL: PRODUK -->
+    <div id="modal-product" class="fixed inset-0 z-[60] flex items-end sm:items-center justify-center bg-black/60 backdrop-blur-sm hidden animate-fade">
+        <div class="bg-white w-full sm:w-96 rounded-t-3xl sm:rounded-3xl p-6 shadow-2xl">
+            <h3 id="modal-prod-title" class="font-bold text-lg mb-4">Detail Produk</h3>
+            <input type="hidden" id="edit-prod-id">
+            <div class="flex items-center gap-3 mb-4">
+                <div id="prod-img-preview" class="w-14 h-14 bg-gray-100 rounded-xl bg-cover bg-center border border-dashed border-gray-300 flex items-center justify-center text-gray-400"><i class="fas fa-image"></i></div>
+                <label class="cursor-pointer text-xs bg-gray-100 hover:bg-gray-200 px-4 py-2 rounded-lg font-bold">Pilih Foto <input type="file" accept="image/*" class="hidden" onchange="compressImage(this, 'product')"></label>
+            </div>
+            <input type="text" id="input-prod-title" placeholder="Nama Produk" class="w-full p-3 border rounded-xl text-sm mb-2 bg-gray-50">
+            <input type="text" id="input-prod-desc" placeholder="Harga / Keterangan" class="w-full p-3 border rounded-xl text-sm mb-2 bg-gray-50">
+            <input type="text" id="input-prod-url" placeholder="Link (Shopee/Tokped/WA)" class="w-full p-3 border rounded-xl text-sm mb-2 bg-gray-50">
+            <select id="input-prod-cat" class="w-full p-3 border rounded-xl text-sm bg-white mb-3"></select>
+            <div class="flex items-center justify-between bg-pink-50 p-3 rounded-xl border border-pink-100 mb-4 cursor-pointer" onclick="document.getElementById('input-prod-pin').click()"><span class="text-xs font-bold text-pink-600">Sematkan Unggulan</span><input type="checkbox" id="input-prod-pin" class="w-4 h-4 accent-pink-500 cursor-pointer"></div>
+            <div class="flex gap-2"><button onclick="saveProductItem()" class="flex-1 bg-black text-white py-3 rounded-xl font-bold text-sm">Simpan</button><button onclick="closeModal('modal-product')" class="px-5 py-3 text-gray-500 font-bold text-sm border rounded-xl">Batal</button></div>
+        </div>
+    </div>
+
+    <!-- MODAL: EDIT KATEGORI -->
+    <div id="modal-edit-cat" class="fixed inset-0 z-[70] flex items-center justify-center bg-black/60 backdrop-blur-sm hidden animate-fade">
+        <div class="bg-white w-10/12 max-w-sm rounded-3xl p-6 shadow-2xl">
+            <h3 class="font-bold text-lg mb-4 text-center">Edit Kategori</h3>
+            <input type="hidden" id="edit-cat-index">
+            <input type="text" id="edit-cat-input" class="w-full p-3 border rounded-xl text-sm mb-4 bg-gray-50 focus:bg-white" placeholder="Nama Kategori Baru">
+            <div class="flex gap-2">
+                <button onclick="saveEditedCategory()" class="flex-1 bg-black text-white py-3 rounded-xl font-bold text-sm">Simpan</button>
+                <button onclick="closeModal('modal-edit-cat')" class="flex-1 bg-gray-100 text-gray-500 py-3 rounded-xl font-bold text-sm">Batal</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- MODAL: LUPA PASSWORD -->
+    <div id="modal-forgot" class="fixed inset-0 z-50 flex items-center justify-center bg-black/60 backdrop-blur-sm hidden">
+        <div class="bg-white w-11/12 max-w-sm rounded-3xl p-6 shadow-2xl h-[85vh] overflow-y-auto no-scrollbar flex flex-col">
+            <h2 class="text-lg font-bold text-center mb-1">Pemulihan Akun</h2>
+            <p class="text-xs text-gray-400 text-center mb-6">Jawab 4 pertanyaan keamanan dengan benar.</p>
+            <div id="recovery-questions" class="space-y-4 mb-6 flex-1"></div>
+            <div id="reset-section" class="hidden bg-green-50 p-4 rounded-xl border border-green-200 mb-4 animate-fade">
+                <div class="text-green-700 font-bold text-xs mb-2">Jawaban Benar! Sila buat password baru:</div>
+                <input type="password" id="new-password-input" placeholder="Password Baru" class="w-full p-3 text-sm border rounded-lg bg-white mb-2">
+                <button onclick="saveNewPassword()" class="w-full bg-green-600 text-white py-2 rounded-lg font-bold text-xs">Simpan Password Baru</button>
+            </div>
+            <button onclick="closeModal('modal-forgot')" class="w-full text-gray-400 text-xs py-3 border-t">Batalkan</button>
+        </div>
+    </div>
+
+    <script>
+        // === CONFIG FIREBASE ===
+        const firebaseConfig = {
+            apiKey: "AIzaSyC0AlYUWZNBIE4uFK9qRT0APFw9deUCdiI",
+            authDomain: "mylink-9737c.firebaseapp.com",
+            projectId: "mylink-9737c",
+            storageBucket: "mylink-9737c.firebasestorage.app",
+            messagingSenderId: "1055451857146",
+            appId: "1:1055451857146:web:8b02bc844c4f1c68dc4943"
+        };
+
+        const DOCUMENT_ID = 'milkshake-ultimate-v2'; 
+        let db;
+        let appData = {
+            profile: { name: "User", bio: "Welcome", image: "", background: "", textColor: "#333", font: "font-poppins" },
+            socials: [], password: "admin", categories: ["Semua", "Umum"],
+            security: { questions: ["Warna Favorit?", "Hewan Peliharaan?", "Kota Lahir?", "Makanan Favorit?"], answers: ["a", "b", "c", "d"] },
+            products: []
+        };
+        let tempImg = "", activeCategory = "Semua", isAdminLoggedIn = false;
+
+        document.addEventListener('DOMContentLoaded', () => {
+            firebase.initializeApp(firebaseConfig);
+            db = firebase.firestore();
+            db.collection('apps').doc(DOCUMENT_ID).onSnapshot((doc) => {
+                document.getElementById('loader').classList.add('hidden');
+                document.getElementById('app-container').classList.remove('hidden');
+                if (doc.exists) { 
+                    appData = doc.data(); 
+                    if(!appData.socials) appData.socials=[]; 
+                    if(!appData.security) appData.security = { questions: ["Q1","Q2","Q3","Q4"], answers: ["a","b","c","d"] };
+                    renderAll(); 
+                }
+                else pushToCloud();
+            }, e => { if(e.message.includes("permission")) document.getElementById('error-message').classList.remove('hidden'); });
+            
+            document.getElementById('search-bar').addEventListener('input', e => {
+                const val = e.target.value.toLowerCase();
+                if(val === 'admin') { openModal('modal-login'); e.target.value = ''; }
+                else renderProducts(val);
+            });
+            initSortable();
+        });
+
+        // --- TIKTOK BROWSER REDIRECT FIX ---
+        function handleLinkClick(e, url) {
+            e.preventDefault();
+            // Trik untuk memicu deep link di browser internal (TikTok/IG)
+            // Memaksa window.open dengan target _blank dan rel noopener
+            const newWindow = window.open(url, '_blank', 'noopener,noreferrer');
+            if (newWindow) {
+                newWindow.opener = null;
+            } else {
+                // Fallback jika popup diblokir
+                window.location.href = url;
+            }
+        }
+
+        function pushToCloud() {
+            if(!document.getElementById('admin-panel').classList.contains('hidden')){
+                appData.profile.name = document.getElementById('edit-name').value;
+                appData.profile.bio = document.getElementById('edit-bio').value;
+                appData.profile.textColor = document.getElementById('edit-text-color').value;
+                appData.profile.font = document.getElementById('edit-font').value;
+            }
+            db.collection('apps').doc(DOCUMENT_ID).set(appData).catch(console.error);
+        }
+
+        function renderAll() {
+            document.body.className = `bg-gray-100 min-h-screen transition-colors duration-300 ${appData.profile.font}`;
+            document.getElementById('view-name').innerText = appData.profile.name;
+            document.getElementById('view-name').style.color = appData.profile.textColor;
+            document.getElementById('view-bio').innerText = appData.profile.bio;
+            document.getElementById('view-bio').style.color = appData.profile.textColor;
+            if(appData.profile.image) document.getElementById('view-profile-img').src = appData.profile.image;
+            if(appData.profile.background) document.getElementById('bg-layer').style.backgroundImage = `url('${appData.profile.background}')`;
+            
+            // Sosmed
+            const sc = document.getElementById('view-socials'); sc.innerHTML = '';
+            appData.socials.forEach(s => { 
+                sc.innerHTML += `<a href="${s.url}" target="_blank" onclick="handleLinkClick(event, '${s.url}')" class="w-10 h-10 bg-white/80 backdrop-blur rounded-full flex items-center justify-center text-gray-700 hover:scale-110 transition shadow-sm"><i class="fab fa-${s.icon} ${s.icon==='link'?'fas':''}"></i></a>`; 
+            });
+
+            // Tabs
+            const cc = document.getElementById('category-tabs'); cc.innerHTML = '';
+            const cats = appData.categories.includes("Semua") ? appData.categories : ["Semua", ...appData.categories];
+            cats.forEach(cat => {
+                const act = cat === activeCategory;
+                cc.innerHTML += `<button onclick="activeCategory='${cat}'; renderAll();" class="whitespace-nowrap px-5 py-2 rounded-full text-[10px] font-black uppercase tracking-widest transition-all shadow-sm ${act ? 'bg-black text-white scale-105' : 'bg-white/80 text-gray-400'}">${cat}</button>`;
+            });
+
+            renderProducts();
+            if(isAdminLoggedIn) document.getElementById('admin-fab').classList.remove('hidden');
+        }
+
+        function renderProducts(filter = "") {
+            const container = document.getElementById('view-products'); container.innerHTML = '';
+            let items = appData.products;
+            if(activeCategory !== "Semua") items = items.filter(p => p.category === activeCategory);
+            if(filter) items = appData.products.filter(p => p.title.toLowerCase().includes(filter));
+            
+            items.sort((a, b) => (b.isPinned === true) - (a.isPinned === true));
+
+            items.forEach(p => {
+                const img = p.image ? `<img src="${p.image}" class="w-14 h-14 rounded-xl object-cover">` : `<div class="w-14 h-14 bg-gray-200 rounded-xl flex items-center justify-center text-gray-400"><i class="fas fa-link"></i></div>`;
+                container.innerHTML += `
+                    <a href="${p.url}" target="_blank" onclick="handleLinkClick(event, '${p.url}')" class="flex items-center gap-4 p-4 rounded-2xl shadow-sm backdrop-blur-md transition-all active:scale-95 ${p.isPinned?'border-2 border-pink-300 bg-pink-50/90':'bg-white/90 border border-white/50'}">
+                        <div class="shrink-0">${img}</div>
+                        <div class="flex-1 min-w-0 text-left">
+                            <h4 class="font-bold text-gray-800 text-sm truncate">${p.title} ${p.isPinned?'<i class="fas fa-thumbtack text-pink-500 text-xs"></i>':''}</h4>
+                            <p class="text-xs text-gray-500 truncate">${p.desc}</p>
+                        </div>
+                        <i class="fas fa-chevron-right text-gray-300 text-xs"></i>
+                    </a>`;
+            });
+        }
+
+        // --- ADMIN LOGIN ---
+        function doLogin() {
+            const pass = document.getElementById('login-pass-input').value;
+            if(pass === appData.password) {
+                isAdminLoggedIn = true;
+                closeModal('modal-login'); 
+                openAdminPanel();
+            } else { 
+                document.getElementById('login-error').classList.remove('hidden'); 
+            }
+        }
+
+        function openAdminPanel() {
+            document.getElementById('admin-panel').classList.remove('hidden');
+            document.getElementById('edit-name').value = appData.profile.name;
+            document.getElementById('edit-bio').value = appData.profile.bio;
+            document.getElementById('edit-text-color').value = appData.profile.textColor;
+            document.getElementById('edit-font').value = appData.profile.font;
+            document.getElementById('edit-admin-pass').value = appData.password;
+            renderAdminLists();
+            renderAdminSecurity();
+        }
+
+        function renderAdminLists() {
+            // Sosmed
+            const sl = document.getElementById('admin-social-list'); sl.innerHTML = '';
+            appData.socials.forEach((s, i) => sl.innerHTML += `<div class="flex justify-between items-center bg-white p-2 border rounded-lg mb-2"><span class="text-sm"><i class="fab fa-${s.icon}"></i> ${s.icon}</span><button onclick="appData.socials.splice(${i},1);pushToCloud();renderAdminLists()" class="text-red-500 p-2"><i class="fas fa-trash"></i></button></div>`);
+            
+            // Cats
+            const cl = document.getElementById('admin-cat-list'); cl.innerHTML = '';
+            appData.categories.forEach((cat, i) => {
+                if(cat === "Semua") return;
+                cl.innerHTML += `<div class="bg-gray-100 border p-3 rounded-xl flex items-center justify-between mb-1"><span class="font-bold text-xs">${cat}</span><div class="flex gap-2"><button onclick="openEditCatModal(${i})" class="text-blue-500 p-1"><i class="fas fa-pen"></i></button><button onclick="appData.categories.splice(${i},1);pushToCloud();renderAdminLists()" class="text-red-500 p-1"><i class="fas fa-trash"></i></button></div></div>`;
+            });
+
+            // Products
+            const pl = document.getElementById('admin-product-list'); pl.innerHTML = '';
+            appData.products.forEach(p => {
+                const img = p.image ? `style="background-image:url('${p.image}')"` : '';
+                pl.innerHTML += `<div data-id="${p.id}" class="bg-white border p-3 rounded-2xl flex items-center justify-between shadow-sm"><div class="flex items-center gap-3"><i class="fas fa-grip-vertical text-gray-300 drag-handle"></i><div class="w-10 h-10 rounded-lg bg-gray-100 bg-cover bg-center border" ${img}></div><div class="text-xs font-black truncate w-24">${p.title}</div></div><div class="flex gap-2"><button onclick="editProduct(${p.id})" class="text-blue-500 p-2"><i class="fas fa-pen"></i></button><button onclick="deleteProduct(${p.id})" class="text-red-500 p-2"><i class="fas fa-trash"></i></button></div></div>`;
+            });
+        }
+
+        // --- SECURITY ---
+        function renderAdminSecurity() {
+            const sc = document.getElementById('admin-security-questions'); sc.innerHTML = '';
+            appData.security.questions.forEach((q, i) => {
+                sc.innerHTML += `<div class="mb-2"><input value="${q}" id="set-q-${i}" class="w-full p-2 border rounded mb-1 text-[10px] font-bold outline-none"><div class="relative"><input value="${appData.security.answers[i]}" id="set-a-${i}" type="password" class="w-full p-2 border rounded text-xs outline-none" placeholder="Jawaban"><i class="fas fa-eye absolute right-2 top-2 text-gray-300 text-[10px]" onclick="toggleVisibility('set-a-${i}', this)"></i></div></div>`;
+            });
+        }
+
+        function saveSecurity(){
+            appData.password = document.getElementById('edit-admin-pass').value;
+            for(let i=0; i<4; i++){
+                appData.security.questions[i] = document.getElementById(`set-q-${i}`).value;
+                appData.security.answers[i] = document.getElementById(`set-a-${i}`).value;
+            }
+            pushToCloud(); alert("Keamanan Terupdate!");
+        }
+
+        function openForgotPass(){
+            closeModal('modal-login'); openModal('modal-forgot');
+            const c = document.getElementById('recovery-questions'); c.innerHTML = '';
+            appData.security.questions.forEach((q, i) => {
+                c.innerHTML += `<div class="space-y-1"><label class="text-xs font-bold text-gray-500">${q}</label><div class="relative"><input type="password" id="ans-${i}" oninput="checkRecovery()" class="w-full p-3 border rounded-xl text-sm font-bold pr-10 outline-none"><i id="ans-icon-${i}" class="fas fa-minus absolute right-3 top-4 text-gray-300 text-xs"></i></div></div>`;
+            });
+        }
+
+        function checkRecovery(){
+            let count = 0;
+            appData.security.answers.forEach((ans, i) => {
+                const val = document.getElementById(`ans-${i}`).value;
+                const icon = document.getElementById(`ans-icon-${i}`);
+                if(val === ans && val !== "") { icon.className = "fas fa-check text-green-500 absolute right-3 top-4 text-xs"; count++; }
+                else if(val !== "") { icon.className = "fas fa-times text-red-500 absolute right-3 top-4 text-xs"; }
+                else { icon.className = "fas fa-minus text-gray-300 absolute right-3 top-4 text-xs"; }
+            });
+            if(count === 4) document.getElementById('reset-section').classList.remove('hidden');
+            else document.getElementById('reset-section').classList.add('hidden');
+        }
+
+        function saveNewPassword(){
+            const np = document.getElementById('new-password-input').value;
+            if(np) { appData.password = np; pushToCloud(); alert("Password diubah! Sila login."); closeModal('modal-forgot'); }
+        }
+
+        // --- CRUD ACTIONS ---
+        function addCategory() {
+            const n = document.getElementById('new-cat-name').value;
+            if(n && !appData.categories.includes(n)) { appData.categories.push(n); document.getElementById('new-cat-name').value=''; pushToCloud(); renderAdminLists(); }
+        }
+        function openEditCatModal(i) { document.getElementById('edit-cat-index').value = i; document.getElementById('edit-cat-input').value = appData.categories[i]; openModal('modal-edit-cat'); }
+        function saveEditedCategory() {
+            const i = parseInt(document.getElementById('edit-cat-index').value), n = document.getElementById('edit-cat-input').value, o = appData.categories[i];
+            if(n && n !== o) { appData.categories[i] = n; appData.products.forEach(p => { if(p.category === o) p.category = n; }); pushToCloud(); renderAdminLists(); closeModal('modal-edit-cat'); }
+        }
+        function delCat(i) { if(confirm("Hapus kategori?")) { appData.categories.splice(i,1); pushToCloud(); renderAdminLists(); } }
+        function addSocial() { const i=document.getElementById('new-soc-icon').value, u=document.getElementById('new-soc-url').value; if(u){ appData.socials.push({icon:i,url:u}); pushToCloud(); renderAdminLists(); document.getElementById('new-soc-url').value=''; } }
+        
+        function openProductModal() {
+            document.getElementById('modal-prod-title').innerText="Tambah"; document.getElementById('edit-prod-id').value=""; document.getElementById('input-prod-title').value=""; document.getElementById('input-prod-desc').value=""; document.getElementById('input-prod-url').value=""; document.getElementById('input-prod-pin').checked=false; tempImg=""; document.getElementById('prod-img-preview').style.backgroundImage="none"; document.getElementById('prod-img-preview').innerHTML='<i class="fas fa-image"></i>';
+            const s=document.getElementById('input-prod-cat'); s.innerHTML=''; appData.categories.forEach(c=>s.innerHTML+=`<option value="${c}">${c}</option>`);
+            openModal('modal-product');
+        }
+        function editProduct(id) {
+            openProductModal(); const p=appData.products.find(x=>x.id===id);
+            document.getElementById('modal-prod-title').innerText="Edit"; document.getElementById('edit-prod-id').value=p.id; document.getElementById('input-prod-title').value=p.title; document.getElementById('input-prod-desc').value=p.desc; document.getElementById('input-prod-url').value=p.url; document.getElementById('input-prod-cat').value=p.category||"Semua"; document.getElementById('input-prod-pin').checked=p.isPinned;
+            tempImg=p.image||""; if(tempImg){ document.getElementById('prod-img-preview').style.backgroundImage=`url('${tempImg}')`; document.getElementById('prod-img-preview').innerHTML=''; }
+        }
+        function saveProductItem() {
+            const id=document.getElementById('edit-prod-id').value, title=document.getElementById('input-prod-title').value; if(!title)return;
+            const newItem={id:id?parseInt(id):Date.now(), title, desc:document.getElementById('input-prod-desc').value, url:document.getElementById('input-prod-url').value, category:document.getElementById('input-prod-cat').value, isPinned:document.getElementById('input-prod-pin').checked, image:tempImg};
+            if(id){ const i=appData.products.findIndex(x=>x.id==id); if(i!==-1)appData.products[i]=newItem; } else appData.products.push(newItem);
+            pushToCloud(); renderAdminLists(); closeModal('modal-product');
+        }
+        function deleteProduct(id) { if(confirm("Hapus?")){ appData.products=appData.products.filter(x=>x.id!==id); pushToCloud(); renderAdminLists(); } }
+
+        // --- UTILS ---
+        function compressImage(input, type) {
+            const file=input.files[0]; if(!file)return;
+            const reader=new FileReader(); reader.onload=e=>{ const img=new Image(); img.src=e.target.result; img.onload=()=>{ const c=document.createElement('canvas'); const scale=400/img.width; c.width=400; c.height=img.height*scale; const ctx=c.getContext('2d'); ctx.drawImage(img,0,0,c.width,c.height); const data=c.toDataURL('image/jpeg',0.7); 
+            if(type==='profile') appData.profile.image=data; if(type==='bg') appData.profile.background=data; if(type==='product'){ tempImg=data; document.getElementById('prod-img-preview').style.backgroundImage=`url('${data}')`; document.getElementById('prod-img-preview').innerHTML=''; }
+            if(type!=='product') pushToCloud(); }}; reader.readAsDataURL(file);
+        }
+        function openModal(id){document.getElementById(id).classList.remove('hidden')} 
+        function closeModal(id){document.getElementById(id).classList.add('hidden')}
+        function logoutAdmin(){document.getElementById('admin-panel').classList.add('hidden'); renderAll()}
+        function toggleVisibility(id,el){const i=document.getElementById(id); if(i.type==="password"){i.type="text";el.classList.replace('fa-eye','fa-eye-slash')}else{i.type="password";el.classList.replace('fa-eye-slash','fa-eye')}}
+        function initSortable(){new Sortable(document.getElementById('admin-product-list'),{handle:'.drag-handle',animation:150,onEnd:()=>{const ids=Array.from(document.getElementById('admin-product-list').children).map(x=>parseInt(x.dataset.id)); const n=[]; ids.forEach(id=>{const i=appData.products.find(p=>p.id===id); if(i)n.push(i)}); appData.products=n; pushToCloud()}})}
+        function copyMyLink(){ const url = window.location.origin + window.location.pathname + '?id=' + DOCUMENT_ID; navigator.clipboard.writeText(url).then(()=>alert("Link disalin!")); }
+    </script>
+</body>
 </html>
